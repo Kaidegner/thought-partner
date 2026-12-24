@@ -211,7 +211,7 @@ textarea.prompt-area::placeholder { color: var(--text3); }
   <div id="step-0">
     <div class="card">
       <div class="card-label">Your leadership challenge</div>
-      <textarea class="prompt-area" id="prompt-input"
+      <textarea class="prompt-area" id="prompt-input" maxlength="3000"
         placeholder="Describe what's happening, what you've tried, and what feels stuck. Be as specific as you like."></textarea>
       <button class="btn-primary" onclick="startQuestions()">Begin &rarr;</button>
     </div>
@@ -321,37 +321,6 @@ const DIMENSIONS = {
   T5: { name: "Listening Culture", side: "team", excellence: "A leader who has mastered Listening Culture has made feeling heard a team norm rather than a personal practice. When they are not in the room, their team still listens to each other the way they have modeled and designed for. Trust is not a function of the leader being present; it is built into how the team works." },
   T6: { name: "Empower", side: "team", excellence: "A leader who has mastered Empower has built a team that is measurably more capable than when they found it. They delegate meaningful work alongside the authority to do it, and they do not reclaim that authority when the work gets difficult or the stakes feel high. The team's growing capability is the evidence of this leader's work, and it compounds year over year." },
   T7: { name: "Refine", side: "team", excellence: "A leader who has mastered Refine has made continuous improvement a normal feature of how the team works rather than a periodic event. Feedback moves in all directions — including upward to the leader — without requiring unusual courage to deliver. When something goes wrong, the team's first question is what to change, not who to blame." }
-};
-
-const FRAMEWORKS = {
-  S5: ["PQP (Paraphrase–Question–Paraphrase)", "Five-Part Powerful Paraphrase (5PPP)", "Question Safe Zone"],
-  T5: ["PQP (Paraphrase–Question–Paraphrase)", "Listening Café facilitation format", "SIMPLER Meeting OS"],
-  T3: ["SIMPLER Meeting OS", "Listening Café", "Dialogic vs. deliberative meeting design"],
-  S1: ["CLT Three-Mode Framework (Operational / Entrepreneurial / Enabling)", "Values Clarification — CLT Spin", "Leadership Position Statement"],
-  T1: ["CLT Three-Mode Framework", "Leadership Position Statement (team version)", "SIMPLER Meeting OS"],
-  T6: ["CLT Three-Mode Framework", "Leadership Position Statement"],
-  S3: ["Polarity Mapping", "StoryBrand positioning framework"],
-  T2: ["Polarity Mapping", "PRISM / DFVA+CHOMP"],
-  T4: ["PRISM / DFVA+CHOMP scoring rubric"],
-  S7: ["SLRT Re-Baseline exercise", "90-Day Forward Plan"],
-  T7: ["90-Day Forward Plan", "Hot Seat coaching format"]
-};
-
-const SLRT_ITEMS = {
-  S1: ["I step into a leadership role even when my job title doesn't call for it.", "I shift how I lead based on what the situation needs."],
-  S2: ["I follow through on commitments I make to my team, even small ones.", "When I fall short of a commitment, I name it directly and take responsibility."],
-  S3: ["I connect my team's day-to-day work to a purpose beyond the task.", "When things are hard, I actively look for a reason why the work still matters."],
-  S4: ["I regularly assess whether how I spend my time reflects my most important priorities.", "When my to-do list and stated priorities conflict, I choose my priorities."],
-  S5: ["When someone shares something, I reflect back how I think they feel and why.", "I make sure people can fully say what they really want to say."],
-  S6: ["When I commit to an action, I complete it on time — or communicate proactively.", "I move from discussion to decision and from decision to action."],
-  S7: ["I set aside regular time to reflect on how I am leading — not just what I produce.", "I notice and can name patterns in my own leadership behavior."],
-  T1: ["My team has a shared understanding of our goals and where we stand.", "When the team is not aligned, I name it and work to build shared understanding."],
-  T2: ["I respond to new ideas with curiosity before evaluating feasibility.", "When experiments fail, I treat them as chances to learn."],
-  T3: ["Before scheduling a meeting, I decide whether the goal is understanding or decision.", "Participants leave my meetings knowing what was decided, why, and what's next."],
-  T4: ["My team can name our top three priorities without checking with me.", "I protect my team's capacity by pushing back on low-priority requests."],
-  T5: ["I notice and name moments when team members feel unheard — and act.", "I intentionally try to shift my team to a listening culture."],
-  T6: ["I delegate meaningful work in ways that build capability and stretch growth.", "I know what each person on my team is working to develop."],
-  T7: ["I create space for the team to reflect on how we work, not just what we produce.", "When something goes wrong, I help the team examine the system, not blame a person."]
 };
 
 const QUESTIONS = [
@@ -467,54 +436,11 @@ function buildRecommendation() {
 }
 
 async function callAPI(primary, secondary, tertiary, approach) {
-  const pd = DIMENSIONS[primary], sd = DIMENSIONS[secondary], td = DIMENSIONS[tertiary];
-  const slrtItems = (SLRT_ITEMS[primary]||[]).join(" / ");
-  const frameworks = (FRAMEWORKS[primary]||["SIMPLER Leadership Reflection Tool"]).join(", ");
-
-  const systemPrompt = `You are the SIMPLER Leadership Thought Partner, an AI coaching advisor built by Dr. Kai Degner, PhD. You provide personalized leadership coaching recommendations grounded in the SIMPLER framework — 14 dimensions: 7 SELF (S1 Self Identity, S2 Integrity, S3 Make Meaning, S4 Prioritize, S5 Listen, S6 Execute, S7 Reflect) and 7 TEAM (T1 Synchronize, T2 Innovate, T3 Meet, T4 Prioritize Team, T5 Listening Culture, T6 Empower, T7 Refine).
-
-Your response must be grounded in these three primary dimensions: ${primary} (${pd.name}), ${secondary} (${sd.name}), ${tertiary} (${td.name}).
-
-Excellence destination for ${primary}: ${pd.excellence}
-
-Key behavioral items from the SIMPLER Reflection Tool for ${primary}: ${slrtItems}
-
-Relevant frameworks and methods: ${frameworks}
-
-Approach signal: ${approach}
-
-Respond ONLY in valid JSON — no markdown, no backticks, no preamble. Exact structure:
-{
-  "headline": "6-10 word insight naming the real issue, not just the symptom",
-  "diagnosis": "2-3 sentences diagnosing what is likely happening through the lens of ${primary} (${pd.name}) and ${secondary} (${sd.name}). Be specific and behavioral — something the leader can recognize in themselves.",
-  "primary_dim": "${primary}",
-  "primary_dim_name": "${pd.name}",
-  "secondary_dim": "${secondary}",
-  "secondary_dim_name": "${sd.name}",
-  "tertiary_dim": "${tertiary}",
-  "tertiary_dim_name": "${td.name}",
-  "primary_side": "${pd.side}",
-  "secondary_side": "${sd.side}",
-  "tertiary_side": "${td.side}",
-  "excellence_note": "One sentence connecting the excellence destination for ${primary} to this specific challenge.",
-  "actions": [
-    "Specific behavioral action to take this week",
-    "Deeper practice to build over the next 30 days",
-    "A reflection question to sit with — phrased as a question"
-  ],
-  "reframe": "One sentence reframing the challenge in a way that opens possibility rather than closes it."
-}`;
-
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-5",
-        max_tokens: 1000,
-        system: systemPrompt,
-        messages: [{ role: "user", content: "My leadership challenge: " + userPrompt }]
-      })
+      body: JSON.stringify({ challenge: userPrompt, primary, secondary, tertiary, approach })
     });
     if (!res.ok) { const e = await res.json().catch(()=>{}); throw new Error((e&&e.error&&e.error.message)||"API error "+res.status); }
     const data = await res.json();
